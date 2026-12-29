@@ -12,15 +12,13 @@
 
 <img src="assets/h-prod.svg" alt="03 // work experience" width="100%">
 
-<img src="assets/k-get.svg" alt="kubectl get roles: Forage AI running, Rival.io completed, zero restarts" width="100%">
+<img src="assets/job-forage.svg" alt="Forage AI, DevOps engineer, July 2026 to present: built the internal cloud platform; about $26K a year saved, 45% lower CI compute cost, 5 self-serve databases live, tag governance, IAM audit, 8+ apps shipped" width="100%">
 
-<img src="assets/k-forage.svg" alt="Forage AI, DevOps engineer: self-service platform from one config file and a PR, reusable CI templates with OIDC, tag governance with SCPs, about $26K a year saved, 45% lower CI compute, IAM audit, 8+ apps deployed" width="100%">
-
-<img src="assets/k-rival.svg" alt="Rival.io CortexOne, DevOps engineer: CI/CD from zero, GCP deploys, 25+ readiness gaps closed, GKE Prometheus alerting, DevSecOps on every release, OPA Gatekeeper, self-hosted installer" width="100%">
+<img src="assets/job-rival.svg" alt="Rival.io CortexOne, DevOps engineer, December 2025 to June 2026: CI/CD from zero across 4+ repos, 25+ production gaps closed, GKE observability, security in every release, built the self-hosted installer" width="100%">
 
 <img src="assets/h-featured.svg" alt="04 // featured build" width="100%">
 
-<img src="assets/installer.svg" alt="Self-hosted platform installer built at Rival.io: one curl command, 5 deployment topologies, air-gapped bundles, SHA-256 and GPG verification, SBOM, preflight and health checks" width="100%">
+<img src="assets/installer.svg" alt="Self-hosted platform installer built at Rival.io: one command installs a complete AI platform on your own servers, as one box or across a fleet, online or fully air-gapped; signed and verified artifacts, SBOM, preflight and health checks; 5 deployment topologies" width="100%">
 
 <img src="assets/h-builds.svg" alt="05 // builds" width="100%">
 

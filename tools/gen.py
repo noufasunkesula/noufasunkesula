@@ -399,41 +399,6 @@ def prodlog(fname, window, company, role, dates, commits, alt):
     s.save(fname, alt)
 
 
-def installer():
-    W, H = 1280, 400
-    s = SVG(W, H, bg=None)
-    s.css += [BLINK, "@keyframes hl{0%,19.9%{opacity:1}20%,100%{opacity:0}}.hl{opacity:0;animation:hl 10s steps(1) infinite}"
-              + "".join(f".hl{i}{{animation-delay:{i * 2}s}}" for i in range(5))]
-    frame(s, 0, 0, W, H, "INSTALL.SH · BUILT AT RIVAL.IO")
-    s.text("$ CURL -FSSL .../INSTALL.SH | BASH", 32, 60, 3, GREEN)
-    s.text("SELF-HOSTED PLATFORM INSTALLER · 5 DEPLOYMENT TOPOLOGIES", 32, 96, 2, MUTE)
-    rows = [("ALL-IN-ONE", "EVERY LAYER, ONE SERVER"), ("DATA TIER", "DATABASES ONLY, HARDENED"),
-            ("EDGE ROUTER", "ROUTING + TLS TERMINATION"), ("COMPUTE NODE", "RUNTIME + GPU DETECTION"),
-            ("APP + API TIER", "WEB, API AND SSO")]
-    for i, (name, desc) in enumerate(rows):
-        y = 122 + i * 42
-        s.raw(f'<g class="hl hl{i}">')
-        s.px(28, y - 8, 740, 38, "#1A2230")
-        s.px(28, y - 8, 6, 38, AMBER)
-        s.raw("</g>")
-        s.text(f"[{i + 1}]", 48, y, 3, AMBER)
-        s.text(name, 120, y, 3, INK)
-        s.text(desc, 430, y + 4, 2, MUTE)
-    y = 122 + 5 * 42 + 8
-    x = s.text("SELECT MODE [1-5] >", 48, y, 3, GREEN)
-    s.px(x + 12, y, 15, 21, GREEN, "blink")
-    s.px(800, 56, 4, 312, LINE)
-    s.text("SHIPS WITH", 832, 60, 3, AMBER)
-    feats = ["AIR-GAPPED OFFLINE BUNDLES", "SHA-256 + GPG VERIFIED", "SBOM PER COMPONENT", "AUTO-GENERATED SECRETS",
-             "PORT, DISK + RAM PREFLIGHT", "END-TO-END HEALTH CHECKS", "UBUNTU · RHEL · DEBIAN"]
-    for i, f in enumerate(feats):
-        yy = 104 + i * 36
-        s.px(832, yy + 2, 10, 10, GREEN)
-        s.text(f, 856, yy, 2, INK)
-    s.save("installer.svg", "Self-hosted platform installer built at Rival.io: one curl command, 5 deployment "
-           "topologies, air-gapped bundles, SHA-256 and GPG verification, SBOM, preflight and health checks")
-
-
 POD = ["..######..", ".#......#.", "#.######.#", "#.#....#.#", "#.#.##.#.#", "#.#.##.#.#", "#.#....#.#",
        "#.######.#", ".#......#.", "..######.."]
 REASON = {"FEAT": ("SHIPPED", GREEN), "PERF": ("OPTIMIZED", CYAN), "SEC": ("HARDENED", RED),
@@ -489,6 +454,138 @@ def kdescribe(fname, name, title, ns, labels, dates, commits, accent, alt):
         s.text(msg, 340, y, 2, INK)
         s.raw("</g>")
     s.save(fname, alt)
+
+
+def job(fname, company, status, current, role_line, summary, stats, bullets, tags, accent, alt):
+    W = 1280
+    H = 300 + len(bullets) * 30 + 86
+    s = SVG(W, H, bg=None)
+    s.css += [BLINK, "@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}.pulse{animation:pulse 2.4s ease-in-out infinite}"]
+    frame(s, 0, 0, W, H, company + " · " + ("CURRENT ROLE" if current else "PREVIOUS ROLE"))
+    for yy in range(96, H - 24, 16):                       # timeline rail
+        s.px(46, yy, 4, 8, LINE)
+    scol = GREEN if current else BLUE
+    s.px(36, 58, 24, 24, scol, "pulse" if current else "")
+    s.px(42, 64, 12, 12, PANEL)
+    s.px(45, 67, 6, 6, scol, "blink" if current else "")
+    s.text(company, 84, 56, 5, INK)
+    w = width(status, 2) + 44
+    s.px(W - 32 - w, 60, w, 30, scol)
+    s.px(W - 30 - w, 62, w - 4, 26, PANEL)
+    s.px(W - 20 - w, 70, 10, 10, scol, "blink" if current else "")
+    s.text(status, W - 32 - w + 30, 69, 2, scol)
+    s.text(role_line, 84, 106, 3, AMBER)
+    s.text(summary, 84, 146, 2, MUTE)
+    for i, (big, lab, col) in enumerate(stats):
+        x = 84 + i * 392
+        s.px(x, 182, 372, 96, "#121820")
+        s.px(x, 182, 4, 96, col)
+        s.text(big, x + 24, 200, 5, col)
+        s.text(lab, x + 24, 248, 2, MUTE)
+    for i, (txt, col) in enumerate(bullets):
+        y = 304 + i * 30
+        s.px(84, y + 2, 10, 10, col)
+        s.text(txt, 108, y, 2, INK)
+    x, y = 84, 304 + len(bullets) * 30 + 22
+    for t in tags:
+        w = width(t, 2) + 24
+        s.px(x, y, w, 30, "#151B23")
+        s.px(x, y + 26, w, 4, accent)
+        s.text(t, x + 12, y + 8, 2, MUTE)
+        x += w + 10
+    s.save(fname, alt)
+
+
+TOPO = {
+    "ALL": ["##########", "#aaaaaaaa#", "#aaaaaaaa#", "##########", "#bbbbbbbb#", "#bbbbbbbb#", "##########",
+            "#cccccccc#", "#cccccccc#", "##########"],
+    "DATA": ["..######..", "##......##", "#.######.#", "#........#", "#.######.#", "#........#", "#.######.#",
+             "#........#", "##......##", "..######.."],
+    "EDGE": ["......####", ".....#....", "....#.....", "#####.####", "....#.....", ".....#....", "......####",
+             "..........", "..........", ".........."],
+    "NODE": POD,
+    "APP": ["##########", "#.#.#....#", "##########", "#........#", "#.####...#", "#........#", "#.######.#",
+            "#........#", "##########", ".........."],
+}
+
+
+def installer():
+    W, H = 1280, 760
+    s = SVG(W, H, bg=None)
+    steps = [("T-06", "PREFLIGHT", "OS, PORTS, DISK + MEMORY CHECKED"),
+             ("T-05", "VERIFY", "EVERY ARTIFACT: SHA-256 + GPG SIGNED"),
+             ("T-04", "SECRETS", "CREDENTIALS AUTO-GENERATED, TLS ON"),
+             ("T-03", "DATA TIER", "DATABASES UP, HARDENED, PERSISTENT"),
+             ("T-02", "SERVICES", "ROUTING, COMPUTE, WEB + API WIRED"),
+             ("T-01", "HEALTH", "END-TO-END CHECKS: ALL GREEN"),
+             ("T-00", "LIFTOFF", "PLATFORM ONLINE")]
+    css = [BLINK]
+    n = len(steps)
+    for i in range(n):
+        p = 6 + i * 11
+        css.append(f"@keyframes on{i}{{0%,{p}%{{opacity:0}}{p + .1}%,90%{{opacity:1}}90.1%,100%{{opacity:0}}}}"
+                   f".on{i}{{opacity:0;animation:on{i} 10s steps(1) infinite}}")
+    s.css += css
+    frame(s, 0, 0, W, H, "MISSION CONTROL · SELF-HOSTED INSTALLER")
+    pill = "BUILT AT RIVAL.IO"
+    w = width(pill, 2) + 24
+    s.px(W - 32 - w, 8, w, 26, AMBER)
+    s.px(W - 30 - w, 10, w - 4, 22, PANEL)
+    s.text(pill, W - 20 - w, 14, 2, AMBER)
+    s.text("ONE COMMAND. A WHOLE AI PLATFORM. YOUR MACHINES.", 32, 62, 4, INK)
+    lines = ["THE INSTALLER DROPS A COMPLETE AI PLATFORM ONTO YOUR OWN SERVERS, AS ONE SELF-CONTAINED BOX",
+             "OR SPLIT ACROSS A FLEET. IT WORKS ONLINE OR FULLY AIR-GAPPED, FOR TEAMS THAT CAN'T USE PUBLIC",
+             "CLOUD: BANKS, HOSPITALS, GOVERNMENT. FROM A BARE SERVER TO A RUNNING PLATFORM, NO HAND-HOLDING."]
+    for i, t in enumerate(lines):
+        s.text(t, 32, 110 + i * 24, 2, MUTE)
+    # launch sequence board
+    s.text("LAUNCH SEQUENCE", 32, 200, 3, AMBER)
+    s.text("$ CURL -FSSL .../INSTALL.SH | BASH", 344, 204, 2, GREEN)
+    for i, (t, name, desc) in enumerate(steps):
+        y = 240 + i * 40
+        last = i == n - 1
+        s.px(32, y - 8, 744, 34, "#121820")
+        s.text(t, 48, y, 2, DIM)
+        s.px(116, y - 1, 16, 16, LINE)
+        s.text(name, 148, y, 2, INK if not last else GREEN)
+        s.text(desc, 296, y, 2, MUTE if not last else GREEN)
+        s.raw(f'<g class="on{i}">')
+        s.px(116, y - 1, 16, 16, GREEN)
+        if not last:
+            s.text("GO", 744, y, 2, GREEN)
+        else:
+            s.px(32, y - 8, 6, 34, GREEN)
+            s.text("ONLINE", 700, y, 2, GREEN, "blink")
+        s.raw("</g>")
+    # modes
+    for j, (title, col, items) in enumerate([
+            ("CONNECTED", CYAN, ["PULLS THE LATEST SIGNED RELEASE", "INSTALL TO RUNNING IN MINUTES", "UPDATES IN ONE COMMAND"]),
+            ("AIR-GAPPED", AMBER, ["OFFLINE BUNDLE, ZERO INTERNET", "VERIFIED BEFORE ANYTHING RUNS", "SBOM FOR EVERY COMPONENT"])]):
+        x, y = 808, 192 + j * 152
+        s.px(x, y, 440, 136, "#121820")
+        s.px(x, y, 440, 4, col)
+        s.text(title, x + 20, y + 20, 3, col)
+        for k, it in enumerate(items):
+            s.px(x + 20, y + 62 + k * 24, 8, 8, col)
+            s.text(it, x + 40, y + 58 + k * 24, 2, INK)
+    # topologies
+    s.px(32, 534, W - 64, 4, LINE)
+    s.text("5 DEPLOYMENT TOPOLOGIES", 32, 556, 3, AMBER)
+    s.text("UBUNTU · RHEL · DEBIAN", W - 32 - width("UBUNTU · RHEL · DEBIAN", 2), 560, 2, DIM)
+    topo = [("ALL", "ALL-IN-ONE", "EVALS + SMALL PROD", {"#": INK, "a": BLUE, "b": CYAN, "c": GREEN}),
+            ("DATA", "DATA TIER", "DATABASES ONLY", {"#": BLUE}),
+            ("EDGE", "EDGE ROUTER", "TRAFFIC + TLS", {"#": CYAN}),
+            ("NODE", "COMPUTE NODE", "ADD CPU / GPU", {"#": GREEN}),
+            ("APP", "APP + API TIER", "PORTAL, API, SSO", {"#": AMBER})]
+    cw = (W - 64) // 5
+    for i, (key, lab, sub, pal) in enumerate(topo):
+        cx = 32 + i * cw + cw // 2
+        s.sprite(TOPO[key], cx - 30, 600, 6, pal)
+        s.text(lab, cx - width(lab, 2) // 2, 676, 2, INK)
+        s.text(sub, cx - width(sub, 2) // 2, 700, 2, DIM)
+    s.save("installer.svg", "Self-hosted platform installer built at Rival.io: one command installs a complete AI "
+           "platform on your own servers, as one box or across a fleet, online or fully air-gapped; signed and "
+           "verified artifacts, SBOM, preflight and end-to-end health checks; 5 deployment topologies")
 
 
 if __name__ == "__main__":
@@ -553,6 +650,31 @@ if __name__ == "__main__":
         ("SEC", "DATA", "POSTGRESQL + VALKEY: TLS, AUTH, PERSISTENCE TUNING"),
     ], "Rival.io CortexOne, DevOps engineer: CI/CD from zero, GCP deploys, 25+ readiness gaps closed, "
        "GKE Prometheus alerting, DevSecOps on every release, OPA Gatekeeper, self-hosted installer")
+    job("job-forage.svg", "FORAGE AI", "CURRENT ROLE", True, "DEVOPS ENGINEER · JUL 2026 - PRESENT · AWS",
+        "BUILDING THE INTERNAL CLOUD PLATFORM: CHEAPER, SAFER AND SELF-SERVE FOR EVERY TEAM.",
+        [("~$26K", "SAVED PER YEAR", GREEN), ("-45%", "CI COMPUTE COST", CYAN), ("5", "SELF-SERVE DATABASES LIVE", AMBER)],
+        [("BUILT THE INTERNAL PLATFORM: A DATABASE OR LAMBDA FROM ONE CONFIG FILE AND A PR", GREEN),
+         ("SHARED CI/CD TEMPLATES: KEYLESS AWS ACCESS (OIDC), PILOT RELEASES, ROLLBACK", GREEN),
+         ("TAG GOVERNANCE: SLACK ALERTS + ORG-WIDE POLICY THAT STOPS UNTAGGED RESOURCES", RED),
+         ("CUT CI COST ~45% WITH SELF-HEALING SPOT RUNNERS, ZERO-OUTAGE CUTOVER", CYAN),
+         ("AUDITED 575 RESOURCES + A RESERVED-INSTANCE PLAN: ~$26K A YEAR SAVED", CYAN),
+         ("IAM AUDIT (63 PRIVILEGED USERS, 59 STALE KEYS): LEAST PRIVILEGE BY DEFAULT", RED),
+         ("SHIPPED 8+ APPS TO AWS WITH HTTPS + CI/CD, INCL. A WINDOWS → LINUX MIGRATION", BLUE)],
+        ["AWS", "TERRAFORM", "GITHUB ACTIONS", "ORGANIZATIONS + SCP", "EVENTBRIDGE", "FINOPS"], GREEN,
+        "Forage AI, DevOps engineer, July 2026 to present: built the internal cloud platform; about $26K a year "
+        "saved, 45% lower CI compute cost, 5 self-serve databases live, tag governance, IAM audit, 8+ apps shipped")
+    job("job-rival.svg", "RIVAL.IO · CORTEXONE", "COMPLETED", False, "DEVOPS ENGINEER · DEC 2025 - JUN 2026 · GCP",
+        "OWNED DELIVERY AND RELIABILITY FOR A US AI PLATFORM, STARTING FROM ZERO.",
+        [("25+", "PROD GAPS CLOSED", AMBER), ("4+", "REPOS: CI/CD FROM ZERO", GREEN), ("5", "INSTALL TOPOLOGIES", CYAN)],
+        [("BUILT CI/CD FROM ZERO ACROSS 4+ REPOS: PIPELINES, DEPLOY STANDARDS, RELEASES", GREEN),
+         ("MODERNISED DEPLOYS IN 3 PHASES: VM IMAGES → CONTAINERS → GCS ARTIFACTS", BLUE),
+         ("CLOSED 25+ KUBERNETES + TERRAFORM GAPS: WORKLOAD IDENTITY, AUTO-ROLLBACK", AMBER),
+         ("OBSERVABILITY: MANAGED PROMETHEUS + 9 ALERTS (CRASHLOOPS, MEMORY, 5XX, QUEUES)", CYAN),
+         ("SECURITY IN EVERY RELEASE: CODE, SECRETS + IAC SCANS, OPA GATEKEEPER POLICIES", RED),
+         ("BUILT THE SELF-HOSTED INSTALLER (BELOW); HARDENED POSTGRESQL + VALKEY WITH TLS", GREEN)],
+        ["GCP", "GKE", "KNATIVE", "TERRAFORM", "KUSTOMIZE", "PROMETHEUS", "OPA"], BLUE,
+        "Rival.io CortexOne, DevOps engineer, December 2025 to June 2026: CI/CD from zero across 4+ repos, 25+ "
+        "production gaps closed, GKE observability, security in every release, built the self-hosted installer")
     installer()
     card("card-airline.svg", "P3_AIRLINE.EXE", ("AIRLINE DISRUPTION", "RECOVERY"),
          ["RE-PLANS A WHOLE AIRLINE EVERY HOUR.", "REPLAYED ON THE REAL JAN 2026 STORM."],
