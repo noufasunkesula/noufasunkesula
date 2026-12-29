@@ -444,10 +444,10 @@ def kget(roles):
     W, H = 1280, 96 + len(roles) * 40 + 40
     s = SVG(W, H, bg=None)
     s.css += [BLINK, LED]
-    frame(s, 0, 0, W, H, "KUBECTL · CONTEXT: CAREER")
+    frame(s, 0, 0, W, H, "WORK EXPERIENCE · AS A KUBERNETES CLUSTER")
     x = s.text("$ KUBECTL GET ROLES -N NOUFA -O WIDE", 32, 56, 3, GREEN)
     cols = [32, 256, 496, 600, 760, 1000]
-    for c, h in zip(cols, ["NAME", "STATUS", "AGE", "RESTARTS", "ROLE", "TOP SIGNAL"], strict=True):
+    for c, h in zip(cols, ["NAME", "STATUS", "AGE", "RESTARTS", "ROLE", "HIGHLIGHT"], strict=True):
         s.text(h, c, 100, 2, DIM)
     for i, (name, status, col, age, role, sig) in enumerate(roles):
         y = 134 + i * 40
@@ -461,16 +461,17 @@ def kget(roles):
     s.save("k-get.svg", "kubectl get roles: Forage AI running, Rival.io completed, zero restarts")
 
 
-def kdescribe(fname, name, ns, labels, dates, commits, accent, alt):
+def kdescribe(fname, name, title, ns, labels, dates, commits, accent, alt):
     W = 1280
     H = 252 + len(commits) * 30 + 24
     s = SVG(W, H, bg=None)
     s.css += [BLINK, "@keyframes ev{to{opacity:1}}.ev{opacity:0;animation:ev .01s steps(1) forwards}"
               + "".join(f".ev{i}{{animation-delay:{0.4 + i * 0.35:.2f}s}}" for i in range(len(commits)))]
-    frame(s, 0, 0, W, H, f"KUBECTL DESCRIBE ROLE {name}")
+    frame(s, 0, 0, W, H, title)
     s.sprite(POD, W - 32 - 60, 60, 6, {"#": accent})
     s.text(f"$ KUBECTL DESCRIBE ROLE {name}", 32, 56, 3, GREEN)
-    kv = [("NAME:", name, INK), ("NAMESPACE:", ns, INK), ("LABELS:", labels, CYAN), ("WINDOW:", dates, MUTE)]
+    kv = [("ROLE:", "DEVOPS ENGINEER", AMBER), ("NAMESPACE:", ns, INK), ("LABELS:", labels, CYAN),
+          ("WINDOW:", dates, MUTE)]
     for i, (k, v, c) in enumerate(kv):
         y = 100 + i * 28
         s.text(k, 32, y, 2, DIM)
@@ -494,7 +495,7 @@ if __name__ == "__main__":
     for f in OUT.glob("*.svg"):
         f.unlink()
     banner()
-    for i, (lab, fn) in enumerate([("WHOAMI", "h-whoami"), ("IMPACT", "h-impact"), ("PRODUCTION LOG", "h-prod"),
+    for i, (lab, fn) in enumerate([("WHOAMI", "h-whoami"), ("IMPACT", "h-impact"), ("WORK EXPERIENCE", "h-prod"),
                                    ("FEATURED BUILD", "h-featured"), ("BUILDS", "h-builds"), ("STACK", "h-stack"),
                                    ("ACHIEVEMENTS", "h-achievements"), ("CONNECT", "h-connect")], 1):
         header(i, lab, fn + ".svg")
@@ -522,11 +523,11 @@ if __name__ == "__main__":
     ]
     kget([("FORAGE-AI", "RUNNING", GREEN, "6MO", "DEVOPS ENGINEER", "~$26K/YR SAVED"),
           ("RIVAL-IO", "COMPLETED", BLUE, "7MO", "DEVOPS ENGINEER", "CI/CD FROM ZERO")])
-    kdescribe("k-forage.svg", "FORAGE-AI", "AWS · INTERNAL PLATFORM", "PLATFORM, CI/CD, FINOPS, GOVERNANCE",
+    kdescribe("k-forage.svg", "FORAGE-AI", "FORAGE AI · DEVOPS ENGINEER · JUL 2026 → NOW", "AWS · INTERNAL PLATFORM", "PLATFORM, CI/CD, FINOPS, GOVERNANCE",
               "JUL 2026 → NOW", FORAGE, GREEN,
               "Forage AI, DevOps engineer: self-service platform, reusable CI templates with OIDC, tag governance, "
               "$26K a year saved, 45% lower CI compute, IAM audit, 8+ apps deployed")
-    kdescribe("k-rival.svg", "RIVAL-IO", "GCP + GKE · CORTEXONE AI PLATFORM", "CI/CD, OBSERVABILITY, DEVSECOPS",
+    kdescribe("k-rival.svg", "RIVAL-IO", "RIVAL.IO · CORTEXONE · DEVOPS ENGINEER · DEC 2025 → JUN 2026", "GCP + GKE · CORTEXONE AI PLATFORM", "CI/CD, OBSERVABILITY, DEVSECOPS",
               "DEC 2025 → JUN 2026", RIVAL, BLUE,
               "Rival.io CortexOne, DevOps engineer: CI/CD from zero, GCP deploys, 25+ readiness gaps closed, "
               "GKE Prometheus alerting, DevSecOps on every release, OPA Gatekeeper, self-hosted installer")

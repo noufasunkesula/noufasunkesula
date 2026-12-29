@@ -10,7 +10,7 @@
 
 <img src="assets/impact.svg" alt="Impact: about $26K a year in AWS savings, 45% lower CI compute cost, 25+ production readiness gaps closed, security auto-remediation under 60 s, 656K billing rows analysed, 5 install topologies shipped" width="100%">
 
-<img src="assets/h-prod.svg" alt="03 // production log" width="100%">
+<img src="assets/h-prod.svg" alt="03 // work experience" width="100%">
 
 <img src="assets/k-get.svg" alt="kubectl get roles: Forage AI running, Rival.io completed, zero restarts" width="100%">
 
