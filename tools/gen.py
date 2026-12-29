@@ -45,6 +45,7 @@ G = {
  "$": "..#..|.####|#.#..|.###.|..#.#|####.|..#..", "|": "..#..|..#..|..#..|..#..|..#..|..#..|..#..",
  "→": ".....|..#..|...#.|#####|...#.|..#..|.....", "~": ".....|.....|.#...|#.#.#|...#.|.....|.....",
  "*": ".....|#.#.#|.###.|#####|.###.|#.#.#|.....", " ": ".....|.....|.....|.....|.....|.....|.....",
+ "[": ".###.|.#...|.#...|.#...|.#...|.#...|.###.", "]": ".###.|...#.|...#.|...#.|...#.|...#.|.###.",
 }
 GLYPH = {k: v.split("|") for k, v in G.items()}
 
@@ -170,8 +171,8 @@ def banner():
     s.px(1076 + 7 * 8, 44 + 8 * 8, 3 * 8, 8, BG)
     # name
     s.text("NOUFA SUNKESULA", 64, 92, 8, INK, shadow=RED)
-    s.text("CLOUD · AI SYSTEMS · OPERATIONS RESEARCH", 66, 178, 3, AMBER)
-    x = s.text("> I BUILD SYSTEMS THAT DECIDE UNDER PRESSURE", 66, 220, 3, GREEN)
+    s.text("PLATFORM · SRE · DEVSECOPS · CLOUD + AI", 66, 178, 3, AMBER)
+    x = s.text("> I BUILD PLATFORMS THAT STAY UP UNDER PRESSURE", 66, 220, 3, GREEN)
     s.px(x + 4, 220, 15, 21, GREEN, "blink")
     # server-rack skyline
     x = 0
@@ -187,7 +188,7 @@ def banner():
                 s.px(x + w - 20, yy, 4, 4, rnd.choice([GREEN, GREEN, AMBER, RED, CYAN]), f"l{rnd.randrange(6)}")
         x += w
     s.px(0, H - 4, W, 4, "#1E2630")
-    s.save("banner.svg", "Noufa Sunkesula: cloud, AI systems, operations research")
+    s.save("banner.svg", "Noufa Sunkesula: platform, SRE, DevSecOps, cloud and AI")
 
 
 def header(n, label, name):
@@ -207,10 +208,10 @@ def whoami():
     s = SVG(W, H, bg=None)
     s.css.append(BLINK)
     frame(s, 0, 0, W, H, "NOUFA@CLOUD: ~")
-    lines = [("$ WHOAMI", GREEN), ("NOUFA SUNKESULA · CLOUD + AI SYSTEMS ENGINEER · INDIA", INK),
-             ("$ CAT FOCUS.TXT", GREEN), ("OPTIMISATION (MILP, CP-SAT) + LLMS + SERVERLESS AWS", INK),
-             ("SHIPPED END TO END: DATA → MODEL → INFRA → CI → DEMO", INK),
-             ("$ LS ./SHIPPED", GREEN), ("AIRLINE-DISRUPTION-RECOVERY   BATTERY-FLEET-TRADING", AMBER)]
+    lines = [("$ WHOAMI", GREEN), ("NOUFA SUNKESULA · DEVOPS + PLATFORM ENGINEER · INDIA", INK),
+             ("$ CAT FOCUS.TXT", GREEN), ("INTERNAL PLATFORMS · CI/CD · OBSERVABILITY · DEVSECOPS", INK),
+             ("AWS + GCP · AUTOMATED, OBSERVABLE AND SECURE BY DEFAULT", INK),
+             ("$ UPTIME", GREEN), ("1+ YEAR RUNNING PRODUCTION INFRA FOR AI PLATFORMS", AMBER)]
     n = len(lines) + 1
     s.css.append("@keyframes in{to{opacity:1}}.r{opacity:0;animation:in .01s steps(1) forwards}"
                  + "".join(f".r{i}{{animation-delay:{0.3 + i * 0.45:.2f}s}}" for i in range(n)))
@@ -223,7 +224,7 @@ def whoami():
     x = s.text("$", 40, y, 3, GREEN)
     s.px(x + 12, y, 15, 21, GREEN, "blink")
     s.raw("</g>")
-    s.save("whoami.svg", "whoami: Noufa Sunkesula, cloud and AI systems engineer")
+    s.save("whoami.svg", "whoami: Noufa Sunkesula, DevOps and platform engineer: CI/CD, observability, DevSecOps on AWS and GCP")
 
 
 def card(fname, name, title, sub, metrics, chips, icon, status, accent, alt):
@@ -263,29 +264,19 @@ def battery_icon(s):
     s.raw(f'<g transform="translate(58 118) scale(1 -1)"><rect class="chg" x="0" y="-12" width="36" height="72" fill="{GREEN}" opacity=".55"/></g>')
 
 
-def gpu_strip():
-    W, H = 1280, 190
-    s = SVG(W, H, bg=None)
-    s.css += [BLINK, "@keyframes ld{0%{width:0}85%,100%{width:744px}}.ld{animation:ld 6s steps(31) infinite}"]
-    frame(s, 0, 0, W, H, "NEXT_BUILD.EXE")
-    s.sprite(GPU, 40, 60, 6, {"#": CYAN})
-    x = s.text("NEXT BUILD // GPU", 180, 64, 4, INK)
-    s.text("NVIDIA GPU QUOTA UNLOCKED. SOMETHING BIG IS COMPILING", 180, 104, 2, MUTE)
-    s.px(180, 138, 760, 24, "#151B23")
-    s.raw(f'<rect class="ld" x="188" y="144" width="0" height="12" fill="{CYAN}"/>')
-    s.text("LOADING", 964, 140, 3, CYAN, "blink")
-    s.save("next-build.svg", "Next build: a GPU project, in progress")
-
-
 def stack():
-    W, H = 1280, 250
+    rows = [("CLOUD", INK, ["AWS", "GCP", "EKS", "EVENTBRIDGE", "ORGANIZATIONS + SCP", "IAM"]),
+            ("CI/CD", AMBER, ["GITHUB ACTIONS", "OIDC", "JENKINS", "ARGOCD", "PYTHON", "BASH"]),
+            ("RUNTIME", BLUE, ["KUBERNETES", "DOCKER", "ECS", "GKE", "KNATIVE", "LAMBDA"]),
+            ("IAC", CYAN, ["TERRAFORM", "KUSTOMIZE", "ANSIBLE", "TFLINT", "TFSEC"]),
+            ("OBSERVE", GREEN, ["PROMETHEUS", "GRAFANA", "LOKI", "CLOUDWATCH", "DCGM"]),
+            ("SECURE", RED, ["SEMGREP", "GITLEAKS", "TRIVY", "SONARQUBE", "OPA GATEKEEPER", "KYVERNO"]),
+            ("DATA", MUTE, ["POSTGRESQL", "VALKEY", "REDIS"])]
+    W, H = 1280, 72 + len(rows) * 52 + 16
     s = SVG(W, H, bg=None)
     frame(s, 0, 0, W, H, "STACK.CFG")
-    rows = [("CLOUD", BLUE, ["AWS", "TERRAFORM", "KUBERNETES", "DOCKER", "GITHUB ACTIONS", "STEP FUNCTIONS"]),
-            ("AI + OR", AMBER, ["PYTHON", "AMAZON BEDROCK", "OR-TOOLS CP-SAT", "HIGHS MILP", "PANDAS"]),
-            ("SECURE", RED, ["IAM", "OIDC", "CHECKOV", "TRIVY", "GITLEAKS", "SONARQUBE"])]
     for i, (lab, col, items) in enumerate(rows):
-        y = 72 + i * 56
+        y = 64 + i * 52
         s.text(lab, 32, y + 8, 3, col)
         x = 220
         for it in items:
@@ -294,7 +285,9 @@ def stack():
             s.px(x, y + 28, w, 4, col)
             s.text(it, x + 12, y + 9, 2, INK)
             x += w + 12
-    s.save("stack.svg", "Stack: AWS, Terraform, Kubernetes, Python, Bedrock, OR-Tools, HiGHS, security tooling")
+    s.save("stack.svg", "Stack: AWS, GCP, GitHub Actions, Jenkins, ArgoCD, Kubernetes, Docker, ECS, GKE, Terraform, "
+           "Kustomize, Ansible, Prometheus, Grafana, Loki, Semgrep, Gitleaks, Trivy, SonarQube, OPA Gatekeeper, "
+           "Kyverno, PostgreSQL, Valkey")
 
 
 def achievements():
@@ -341,27 +334,163 @@ def footer():
     s.save("footer.svg", "Thanks for visiting")
 
 
+SHIELD = ["...#####...", ".#########.", "###########", "########o##", "#######o###", "#o####o####",
+          "##o##o#####", ".##oo#####.", "..#######..", "...#####...", "....###....", ".....#....."]
+
+
+def gpu_icon(s):
+    s.sprite(GPU, 36, 62, 4, {"#": CYAN})
+
+
+def shield_icon(s):
+    s.sprite(SHIELD, 40, 60, 6, {"#": RED, "o": INK})
+
+
+def impact():
+    W, H = 1280, 356
+    s = SVG(W, H, bg=None)
+    s.css += [BLINK, LED]
+    frame(s, 0, 0, W, H, "PROD_IMPACT.DASH")
+    t = "ALL SYSTEMS OPERATIONAL"
+    x0 = W - 32 - width(t, 2)
+    s.px(x0 - 20, 16, 10, 10, GREEN, "blink")
+    s.text(t, x0, 15, 2, GREEN)
+    tiles = [("~$26K", "PER YEAR IN AWS SAVINGS", GREEN), ("-45%", "CI COMPUTE COST", CYAN),
+             ("25+", "PROD READINESS GAPS CLOSED", AMBER), ("<60S", "SECURITY AUTO-REMEDIATION", RED),
+             ("656K", "BILLING ROWS ANALYSED", BLUE), ("5", "INSTALL TOPOLOGIES SHIPPED", AMBER)]
+    rnd = random.Random(11)
+    for i, (big, lab, col) in enumerate(tiles):
+        x, y = 32 + (i % 3) * 408, 64 + (i // 3) * 140
+        s.px(x, y, 392, 124, "#121820")
+        s.px(x, y, 392, 4, col)
+        s.text(big, x + 20, y + 24, 6, col)
+        s.text(lab, x + 20, y + 92, 2, MUTE)
+        h = 10
+        for j in range(12):                        # sparkline
+            h = max(6, min(44, h + rnd.choice([-4, 0, 4, 6, 8])))
+            last = j == 11
+            s.px(x + 288 + j * 8, y + 76 - h, 6, h, col if last else LINE, f"l{i % 6}" if last else "")
+    s.save("impact.svg", "Impact: about $26K a year in AWS savings, 45% lower CI compute cost, 25+ production "
+           "readiness gaps closed, security auto-remediation under 60 s, 656K billing rows analysed, "
+           "5 install topologies shipped")
+
+
+TYPE_COL = {"FEAT": GREEN, "PERF": CYAN, "SEC": RED, "FIX": AMBER, "OPS": BLUE}
+
+
+def prodlog(fname, window, company, role, dates, commits, alt):
+    W = 1280
+    H = 128 + len(commits) * 28 + 20
+    s = SVG(W, H, bg=None)
+    s.css.append(BLINK)
+    frame(s, 0, 0, W, H, window)
+    x = s.text("$ GIT LOG --ONELINE PROD", 32, 60, 3, GREEN)
+    s.text(dates, W - 32 - width(dates, 2), 64, 2, DIM)
+    x = s.text(company, 32, 96, 3, AMBER)
+    s.text("· " + role, x + 18, 100, 2, MUTE)
+    import hashlib
+    for i, (typ, scope, msg) in enumerate(commits):
+        y = 138 + i * 28
+        h = hashlib.sha1(msg.encode()).hexdigest()[:7].upper()
+        s.text(h, 32, y, 2, DIM)
+        tag = f"{typ}({scope})"
+        s.text(tag, 132, y, 2, TYPE_COL[typ])
+        s.text(msg, 380, y, 2, INK)
+    s.save(fname, alt)
+
+
+def installer():
+    W, H = 1280, 400
+    s = SVG(W, H, bg=None)
+    s.css += [BLINK, "@keyframes hl{0%,19.9%{opacity:1}20%,100%{opacity:0}}.hl{opacity:0;animation:hl 10s steps(1) infinite}"
+              + "".join(f".hl{i}{{animation-delay:{i * 2}s}}" for i in range(5))]
+    frame(s, 0, 0, W, H, "INSTALL.SH")
+    s.text("$ CURL -FSSL .../INSTALL.SH | BASH", 32, 60, 3, GREEN)
+    s.text("SELF-HOSTED PLATFORM INSTALLER · PICK A DEPLOYMENT MODE", 32, 96, 2, MUTE)
+    rows = [("PREREQUISITES", "VALKEY + POSTGRESQL, TLS"), ("FULL STACK", "EVERY LAYER, ONE SERVER"),
+            ("ROUTER", "OPENRESTY + LUA ROUTING"), ("EXECUTION NODE", "CONTAINERS + GPU DETECT"),
+            ("WEB APP + API", "SSO (SAML/OIDC) + MIGRATIONS")]
+    for i, (name, desc) in enumerate(rows):
+        y = 122 + i * 42
+        s.raw(f'<g class="hl hl{i}">')
+        s.px(28, y - 8, 740, 38, "#1A2230")
+        s.px(28, y - 8, 6, 38, AMBER)
+        s.raw("</g>")
+        s.text(f"[{i + 1}]", 48, y, 3, AMBER)
+        s.text(name, 120, y, 3, INK)
+        s.text(desc, 430, y + 4, 2, MUTE)
+    y = 122 + 5 * 42 + 8
+    x = s.text("SELECT MODE [1-5] >", 48, y, 3, GREEN)
+    s.px(x + 12, y, 15, 21, GREEN, "blink")
+    s.px(800, 56, 4, 312, LINE)
+    s.text("SHIPS WITH", 832, 60, 3, AMBER)
+    feats = ["AIR-GAPPED OFFLINE BUNDLES", "SHA-256 + GPG VERIFIED", "SBOM PER COMPONENT", "AUTO-GENERATED SECRETS",
+             "PORT, DISK + RAM PREFLIGHT", "END-TO-END HEALTH CHECKS", "UBUNTU · RHEL · DEBIAN"]
+    for i, f in enumerate(feats):
+        yy = 104 + i * 36
+        s.px(832, yy + 2, 10, 10, GREEN)
+        s.text(f, 856, yy, 2, INK)
+    s.save("installer.svg", "Self-hosted platform installer: one curl command, interactive menu with 5 deployment "
+           "modes, air-gapped bundles, SHA-256 and GPG verification, SBOM, preflight and health checks")
+
+
 if __name__ == "__main__":
+    for f in OUT.glob("*.svg"):
+        f.unlink()
     banner()
-    header(1, "WHOAMI", "h-whoami.svg")
-    header(2, "SHIPPED", "h-shipped.svg")
-    header(3, "STACK", "h-stack.svg")
-    header(4, "ACHIEVEMENTS", "h-achievements.svg")
-    header(5, "CONNECT", "h-connect.svg")
+    for i, (lab, fn) in enumerate([("WHOAMI", "h-whoami"), ("IMPACT", "h-impact"), ("PRODUCTION LOG", "h-prod"),
+                                   ("FEATURED BUILD", "h-featured"), ("BUILDS", "h-builds"), ("STACK", "h-stack"),
+                                   ("ACHIEVEMENTS", "h-achievements"), ("CONNECT", "h-connect")], 1):
+        header(i, lab, fn + ".svg")
     whoami()
+    impact()
+    prodlog("prod-forage.svg", "PROD@FORAGE-AI", "FORAGE AI", "DEVOPS ENGINEER", "JUL 2026 → NOW", [
+        ("FEAT", "PLATFORM", "LAMBDA OR POSTGRESQL FROM ONE CONFIG FILE + A PR · 5 DBS LIVE"),
+        ("FEAT", "CI", "REUSABLE ACTIONS TEMPLATES · OIDC, PILOT RELEASES, ROLLBACK"),
+        ("FEAT", "GOVERN", "TAG COMPLIANCE ALERTS · CLOUDTRAIL + 11 EVENTBRIDGE RULES"),
+        ("SEC", "POLICY", "ORG-WIDE SCP + TAG POLICY · BREAK-GLASS · STOP UNTAGGED @24H"),
+        ("PERF", "COST", "575 RESOURCES AUDITED + RI PLAN · ~$26K/YR SAVED"),
+        ("PERF", "CI", "SELF-HEALING SPOT RUNNERS · -45% COMPUTE, ZERO-OUTAGE CUTOVER"),
+        ("SEC", "IAM", "AUDIT: 63 PRIVILEGED USERS, 59 STALE KEYS · LEAST PRIVILEGE"),
+        ("OPS", "DEPLOY", "8+ APPS TO AWS WITH HTTPS + CI/CD · WINDOWS → LINUX MIGRATION"),
+    ], "Forage AI, DevOps engineer: self-service platform, reusable CI templates with OIDC, tag governance, "
+       "$26K a year saved, 45% lower CI compute, IAM audit, 8+ apps deployed")
+    prodlog("prod-rival.svg", "PROD@RIVAL-IO", "RIVAL.IO · CORTEXONE", "DEVOPS ENGINEER", "DEC 2025 → JUN 2026", [
+        ("FEAT", "CI", "CI/CD FROM ZERO ACROSS 4+ REPOS FOR A US AI PLATFORM"),
+        ("FEAT", "GCP", "MIG DEPLOYS · VM IMAGES → CONTAINERS → GCS ARTIFACTS"),
+        ("FIX", "K8S", "25+ PROD READINESS GAPS · OVERLAYS, WORKLOAD ID, AUTO-ROLLBACK"),
+        ("FEAT", "OBS", "GKE MANAGED PROMETHEUS · 9 ALERTS: CRASHLOOP, MEM, 5XX, QUEUE"),
+        ("SEC", "RELEASE", "SAST, SECRETS, IAC SCANS + TERRAFORM POLICY ON EVERY RUN"),
+        ("SEC", "K8S", "PROBES, ANTI-AFFINITY, OPA GATEKEEPER: REGISTRY, LIMITS, NON-ROOT"),
+        ("FEAT", "INSTALL", "SELF-HOSTED INSTALLER · 5 TOPOLOGIES INCL. AIR-GAPPED"),
+        ("SEC", "DATA", "POSTGRESQL + VALKEY: TLS, AUTH, PERSISTENCE TUNING"),
+    ], "Rival.io CortexOne, DevOps engineer: CI/CD from zero, GCP deploys, 25+ readiness gaps closed, "
+       "GKE Prometheus alerting, DevSecOps on every release, OPA Gatekeeper, self-hosted installer")
+    installer()
     card("card-airline.svg", "P3_AIRLINE.EXE", ("AIRLINE DISRUPTION", "RECOVERY"),
          ["RE-PLANS A WHOLE AIRLINE EVERY HOUR.", "REPLAYED ON THE REAL JAN 2026 STORM."],
          [("97%", "ON TIME", GREEN), ("$197M", "LESS DISRUPTION", AMBER), ("6S", "FULL RE-PLAN", CYAN)],
          ["MILP", "CP-SAT", "BEDROCK NOVA", "STEP FUNCTIONS", "TERRAFORM"], plane_icon,
-         "LIVE · V2: CREW HOTELS", AMBER,
+         "PUBLIC · V2: CREW HOTELS", AMBER,
          "Airline disruption recovery: 97% on time, $197M less disruption cost, 6 s re-plan")
     card("card-battery.svg", "P2_BATTERY.EXE", ("BATTERY FLEET", "TRADING"),
          ["290 MW VIRTUAL POWER PLANT.", "245 DAYS OF REAL GB MARKET DATA."],
          [("+23%", "VS BASELINE", GREEN), ("67%", "OF PERFECT", AMBER), ("20S", "DECISION LOOP", CYAN)],
          ["QUANTILE FORECAST", "FLEET MILP", "RISK GATE", "MQTT TWINS", "SERVERLESS"], battery_icon,
-         "LIVE · OPEN SOURCE", GREEN,
+         "PUBLIC · OPEN SOURCE", GREEN,
          "Battery fleet trading: +23% vs baseline, 67% of perfect foresight, 20 s decision loop")
-    gpu_strip()
+    card("card-gpu.svg", "GPU_K8S.EXE", ("GPU KUBERNETES", "CLUSTER AUTOMATION"),
+         ["BARE UBUNTU → GPU WORKER IN ONE RUN.", "ARGOCD APP-OF-APPS, SYNC WAVES."],
+         [("~100", "GPU METRICS", CYAN), ("MIG", "A100 / H100", AMBER), ("5", "CI GATES", GREEN)],
+         ["KUBEADM", "GPU OPERATOR", "DCGM", "KYVERNO", "ANSIBLE"], gpu_icon,
+         "PRIVATE REPO · JUN 2026", CYAN,
+         "GPU Kubernetes cluster automation: kubeadm, NVIDIA GPU Operator, DCGM metrics, Kyverno, Ansible")
+    card("card-threat.svg", "THREAT_REMEDIATION.EXE", ("THREAT DETECTION", "+ AUTO-REMEDIATION"),
+         ["PUBLIC S3 + GUARDDUTY FINDINGS", "FIXED BY LAMBDA, NO HUMAN IN THE LOOP."],
+         [("<60S", "TO REMEDIATE", RED), ("5", "AWS SERVICES", AMBER), ("MFA", "ENFORCED", GREEN)],
+         ["AWS CONFIG", "GUARDDUTY", "INSPECTOR", "EVENTBRIDGE", "TERRAFORM"], shield_icon,
+         "PRIVATE REPO · JUN 2025", RED,
+         "Threat detection and auto-remediation on AWS: under 60 s to remediate, GuardDuty, Config, Inspector")
     stack()
     achievements()
     button("btn-email.svg", "EMAIL", AMBER)
