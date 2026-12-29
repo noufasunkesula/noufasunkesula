@@ -404,12 +404,12 @@ def installer():
     s = SVG(W, H, bg=None)
     s.css += [BLINK, "@keyframes hl{0%,19.9%{opacity:1}20%,100%{opacity:0}}.hl{opacity:0;animation:hl 10s steps(1) infinite}"
               + "".join(f".hl{i}{{animation-delay:{i * 2}s}}" for i in range(5))]
-    frame(s, 0, 0, W, H, "INSTALL.SH")
+    frame(s, 0, 0, W, H, "INSTALL.SH · BUILT AT RIVAL.IO")
     s.text("$ CURL -FSSL .../INSTALL.SH | BASH", 32, 60, 3, GREEN)
-    s.text("SELF-HOSTED PLATFORM INSTALLER · PICK A DEPLOYMENT MODE", 32, 96, 2, MUTE)
-    rows = [("PREREQUISITES", "VALKEY + POSTGRESQL, TLS"), ("FULL STACK", "EVERY LAYER, ONE SERVER"),
-            ("ROUTER", "OPENRESTY + LUA ROUTING"), ("EXECUTION NODE", "CONTAINERS + GPU DETECT"),
-            ("WEB APP + API", "SSO (SAML/OIDC) + MIGRATIONS")]
+    s.text("SELF-HOSTED PLATFORM INSTALLER · 5 DEPLOYMENT TOPOLOGIES", 32, 96, 2, MUTE)
+    rows = [("ALL-IN-ONE", "EVERY LAYER, ONE SERVER"), ("DATA TIER", "DATABASES ONLY, HARDENED"),
+            ("EDGE ROUTER", "ROUTING + TLS TERMINATION"), ("COMPUTE NODE", "RUNTIME + GPU DETECTION"),
+            ("APP + API TIER", "WEB, API AND SSO")]
     for i, (name, desc) in enumerate(rows):
         y = 122 + i * 42
         s.raw(f'<g class="hl hl{i}">')
@@ -430,8 +430,64 @@ def installer():
         yy = 104 + i * 36
         s.px(832, yy + 2, 10, 10, GREEN)
         s.text(f, 856, yy, 2, INK)
-    s.save("installer.svg", "Self-hosted platform installer: one curl command, interactive menu with 5 deployment "
-           "modes, air-gapped bundles, SHA-256 and GPG verification, SBOM, preflight and health checks")
+    s.save("installer.svg", "Self-hosted platform installer built at Rival.io: one curl command, 5 deployment "
+           "topologies, air-gapped bundles, SHA-256 and GPG verification, SBOM, preflight and health checks")
+
+
+POD = ["..######..", ".#......#.", "#.######.#", "#.#....#.#", "#.#.##.#.#", "#.#.##.#.#", "#.#....#.#",
+       "#.######.#", ".#......#.", "..######.."]
+REASON = {"FEAT": ("SHIPPED", GREEN), "PERF": ("OPTIMIZED", CYAN), "SEC": ("HARDENED", RED),
+          "FIX": ("REPAIRED", AMBER), "OPS": ("DEPLOYED", BLUE)}
+
+
+def kget(roles):
+    W, H = 1280, 96 + len(roles) * 40 + 40
+    s = SVG(W, H, bg=None)
+    s.css += [BLINK, LED]
+    frame(s, 0, 0, W, H, "KUBECTL · CONTEXT: CAREER")
+    x = s.text("$ KUBECTL GET ROLES -N NOUFA -O WIDE", 32, 56, 3, GREEN)
+    cols = [32, 256, 496, 600, 760, 1000]
+    for c, h in zip(cols, ["NAME", "STATUS", "AGE", "RESTARTS", "ROLE", "TOP SIGNAL"], strict=True):
+        s.text(h, c, 100, 2, DIM)
+    for i, (name, status, col, age, role, sig) in enumerate(roles):
+        y = 134 + i * 40
+        s.text(name, cols[0], y, 2, INK)
+        s.px(cols[1], y + 1, 12, 12, col, "blink" if status == "RUNNING" else "")
+        s.text(status, cols[1] + 22, y, 2, col)
+        s.text(age, cols[2], y, 2, INK)
+        s.text("0", cols[3], y, 2, GREEN)
+        s.text(role, cols[4], y, 2, MUTE)
+        s.text(sig, cols[5], y, 2, AMBER)
+    s.save("k-get.svg", "kubectl get roles: Forage AI running, Rival.io completed, zero restarts")
+
+
+def kdescribe(fname, name, ns, labels, dates, commits, accent, alt):
+    W = 1280
+    H = 252 + len(commits) * 30 + 24
+    s = SVG(W, H, bg=None)
+    s.css += [BLINK, "@keyframes ev{to{opacity:1}}.ev{opacity:0;animation:ev .01s steps(1) forwards}"
+              + "".join(f".ev{i}{{animation-delay:{0.4 + i * 0.35:.2f}s}}" for i in range(len(commits)))]
+    frame(s, 0, 0, W, H, f"KUBECTL DESCRIBE ROLE {name}")
+    s.sprite(POD, W - 32 - 60, 60, 6, {"#": accent})
+    s.text(f"$ KUBECTL DESCRIBE ROLE {name}", 32, 56, 3, GREEN)
+    kv = [("NAME:", name, INK), ("NAMESPACE:", ns, INK), ("LABELS:", labels, CYAN), ("WINDOW:", dates, MUTE)]
+    for i, (k, v, c) in enumerate(kv):
+        y = 100 + i * 28
+        s.text(k, 32, y, 2, DIM)
+        s.text(v, 200, y, 2, c)
+    s.text("EVENTS:", 32, 216, 2, DIM)
+    s.text("TYPE", 64, 240, 2, DIM)
+    s.text("REASON", 176, 240, 2, DIM)
+    s.text("MESSAGE", 340, 240, 2, DIM)
+    for i, (typ, scope, msg) in enumerate(commits):
+        y = 270 + i * 30
+        reason, col = REASON[typ]
+        s.raw(f'<g class="ev ev{i}">')
+        s.text("NORMAL", 64, y, 2, MUTE)
+        s.text(reason, 176, y, 2, col)
+        s.text(msg, 340, y, 2, INK)
+        s.raw("</g>")
+    s.save(fname, alt)
 
 
 if __name__ == "__main__":
@@ -444,6 +500,36 @@ if __name__ == "__main__":
         header(i, lab, fn + ".svg")
     whoami()
     impact()
+    FORAGE = [
+        ("FEAT", "PLATFORM", "LAMBDA OR POSTGRESQL FROM ONE CONFIG FILE + A PR · 5 DBS LIVE"),
+        ("FEAT", "CI", "REUSABLE ACTIONS TEMPLATES · OIDC, PILOT RELEASES, ROLLBACK"),
+        ("FEAT", "GOVERN", "TAG COMPLIANCE ALERTS · CLOUDTRAIL + 11 EVENTBRIDGE RULES"),
+        ("SEC", "POLICY", "ORG-WIDE SCP + TAG POLICY · BREAK-GLASS · STOP UNTAGGED @24H"),
+        ("PERF", "COST", "575 RESOURCES AUDITED + RI PLAN · ~$26K/YR SAVED"),
+        ("PERF", "CI", "SELF-HEALING SPOT RUNNERS · -45% COMPUTE, ZERO-OUTAGE CUTOVER"),
+        ("SEC", "IAM", "AUDIT: 63 PRIVILEGED USERS, 59 STALE KEYS · LEAST PRIVILEGE"),
+        ("OPS", "DEPLOY", "8+ APPS TO AWS WITH HTTPS + CI/CD · WINDOWS → LINUX MIGRATION"),
+    ]
+    RIVAL = [
+        ("FEAT", "CI", "CI/CD FROM ZERO ACROSS 4+ REPOS FOR A US AI PLATFORM"),
+        ("FEAT", "GCP", "MIG DEPLOYS · VM IMAGES → CONTAINERS → GCS ARTIFACTS"),
+        ("FIX", "K8S", "25+ PROD READINESS GAPS · OVERLAYS, WORKLOAD ID, AUTO-ROLLBACK"),
+        ("FEAT", "OBS", "GKE MANAGED PROMETHEUS · 9 ALERTS: CRASHLOOP, MEM, 5XX, QUEUE"),
+        ("SEC", "RELEASE", "SAST, SECRETS, IAC SCANS + TERRAFORM POLICY ON EVERY RUN"),
+        ("SEC", "K8S", "PROBES, ANTI-AFFINITY, OPA GATEKEEPER: REGISTRY, LIMITS, NON-ROOT"),
+        ("FEAT", "INSTALL", "SELF-HOSTED INSTALLER · 5 TOPOLOGIES INCL. AIR-GAPPED"),
+        ("SEC", "DATA", "POSTGRESQL + VALKEY: TLS, AUTH, PERSISTENCE TUNING"),
+    ]
+    kget([("FORAGE-AI", "RUNNING", GREEN, "6MO", "DEVOPS ENGINEER", "~$26K/YR SAVED"),
+          ("RIVAL-IO", "COMPLETED", BLUE, "7MO", "DEVOPS ENGINEER", "CI/CD FROM ZERO")])
+    kdescribe("k-forage.svg", "FORAGE-AI", "AWS · INTERNAL PLATFORM", "PLATFORM, CI/CD, FINOPS, GOVERNANCE",
+              "JUL 2026 → NOW", FORAGE, GREEN,
+              "Forage AI, DevOps engineer: self-service platform, reusable CI templates with OIDC, tag governance, "
+              "$26K a year saved, 45% lower CI compute, IAM audit, 8+ apps deployed")
+    kdescribe("k-rival.svg", "RIVAL-IO", "GCP + GKE · CORTEXONE AI PLATFORM", "CI/CD, OBSERVABILITY, DEVSECOPS",
+              "DEC 2025 → JUN 2026", RIVAL, BLUE,
+              "Rival.io CortexOne, DevOps engineer: CI/CD from zero, GCP deploys, 25+ readiness gaps closed, "
+              "GKE Prometheus alerting, DevSecOps on every release, OPA Gatekeeper, self-hosted installer")
     prodlog("prod-forage.svg", "PROD@FORAGE-AI", "FORAGE AI", "DEVOPS ENGINEER", "JUL 2026 → NOW", [
         ("FEAT", "PLATFORM", "LAMBDA OR POSTGRESQL FROM ONE CONFIG FILE + A PR · 5 DBS LIVE"),
         ("FEAT", "CI", "REUSABLE ACTIONS TEMPLATES · OIDC, PILOT RELEASES, ROLLBACK"),
